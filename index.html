@@ -392,6 +392,14 @@
             if (diff) window.scrollTo(0, window.pageYOffset + diff);
             if (Date.now() < until) requestAnimationFrame(hold);
           })();
+        } else {
+          /* The card fills the screen (its head is above the screen and the
+             next card is below it): bring the card to the top, just under
+             the search bar. */
+          var bar = document.querySelector('.searchbar');
+          var topLine = (bar ? bar.getBoundingClientRect().bottom : 0) + 12;
+          var cardTop = card.getBoundingClientRect().top;
+          if (cardTop < topLine) window.scrollTo(0, window.pageYOffset + cardTop - topLine);
         }
         card.classList.remove('open');
         var body = card.querySelector('.card-body');
