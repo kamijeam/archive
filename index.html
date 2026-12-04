@@ -380,9 +380,19 @@
 
       function closeCard(card, i) {
         delete openSet[i];
-        /* No scrolling on close. The collapse only shrinks the card below
-           its head, and nothing above the card changes height, so the
-           card's top edge keeps the exact position it had while open. */
+        /* If the card below is on screen, keep it where it is while this
+           card collapses: scroll up by exactly the height that disappears,
+           every frame, so the next card never moves. */
+        var next = card.nextElementSibling;
+        var anchorTop = next ? next.getBoundingClientRect().top : null;
+        if (anchorTop !== null && anchorTop < window.innerHeight) {
+          var until = Date.now() + 450;
+          (function hold() {
+            var diff = next.getBoundingClientRect().top - anchorTop;
+            if (diff) window.scrollTo(0, window.pageYOffset + diff);
+            if (Date.now() < until) requestAnimationFrame(hold);
+          })();
+        }
         card.classList.remove('open');
         var body = card.querySelector('.card-body');
         setTimeout(function () {
