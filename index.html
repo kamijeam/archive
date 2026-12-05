@@ -113,6 +113,17 @@
         color: var(--ink);
         line-break: strict;
       }
+      .flow.clip {
+        max-height: calc(14.5px * 1.85 * 5);
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+      }
+      .flow.clip.full, body.searching .flow.clip {
+        max-height: none;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
       .entries { margin-top: 16px; display: flex; flex-direction: column; }
       .entry {
         display: grid;
@@ -361,6 +372,17 @@
           '<div class="entries">' + entriesHtml + '</div>';
       }
 
+      /* Summary: show about 5 lines and fade the bottom out. Only when the
+         text is longer than that; a tap on it shows the rest. */
+      function fitFlows(root) {
+        var list = root.querySelectorAll('.flow');
+        for (var k = 0; k < list.length; k++) {
+          var f = list[k];
+          f.classList.add('clip');
+          if (f.scrollHeight <= f.clientHeight + 2) f.classList.remove('clip');
+        }
+      }
+
       function render(variants) {
         lastVariants = variants;
         cardsEl.innerHTML = '';
@@ -374,6 +396,7 @@
             '<div class="card-body-wrap"><div class="card-body">' + (openSet[i] ? bodyHtml(d, variants) : '') + '</div></div>';
           cardsEl.appendChild(card);
         });
+        fitFlows(cardsEl);
         var visible = cardsEl.children.length;
         noresultsEl.className = 'noresults' + (searching && visible === 0 ? ' show' : '');
       }
@@ -415,6 +438,7 @@
           var body = card.querySelector('.card-body');
           if (!body.innerHTML) {
             body.innerHTML = bodyHtml(DATA[i], lastVariants);
+            fitFlows(body);
             void body.offsetHeight;
           }
           openSet[i] = 1;
@@ -422,6 +446,11 @@
           return;
         }
         /* open card: taps anywhere except the time link close it; the time still jumps to YouTube */
+        var flow = e.target.closest('.flow.clip');
+        if (flow && !flow.classList.contains('full') && !searching) {
+          flow.classList.add('full');
+          return;
+        }
         if (!e.target.closest('.tlink')) {
           closeCard(card, i);
         }
